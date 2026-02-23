@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AI Assistant Interface - Demo</title>
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+  background: #F7F9FA;
+  padding: 20px;
+  margin: 0;
+}
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+.header {
+  background: linear-gradient(135deg, #1B4F72 0%, #2874A6 100%);
+  color: white;
+  padding: 20px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-title {
+  font-size: 20px;
+  font-weight: 600;
+}
+.header-subtitle {
+  font-size: 13px;
+  opacity: 0.85;
+  margin-top: 3px;
+}
+.project-badge {
+  background: rgba(255,255,255,0.2);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.chat-area {
+  padding: 30px;
+  min-height: 500px;
+  background: #FAFBFC;
+}
+.message {
+  margin-bottom: 25px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.message.user {
+  flex-direction: row-reverse;
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.avatar.user-avatar {
+  background: #27AE60;
+  color: white;
+}
+.avatar.ai-avatar {
+  background: #3498DB;
+  color: white;
+}
+.message-content {
+  max-width: 70%;
+  background: white;
+  padding: 16px 20px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  line-height: 1.6;
+}
+.message.user .message-content {
+  background: #27AE60;
+  color: white;
+}
+.message-text {
+  font-size: 15px;
+  margin: 0;
+}
+.message.user .message-text {
+  color: white;
+}
+.timestamp {
+  font-size: 11px;
+  color: #95A5A6;
+  margin-top: 6px;
+}
+.message.user .timestamp {
+  color: rgba(255,255,255,0.8);
+  text-align: right;
+}
+.citation-box {
+  background: #EBF5FB;
+  border-left: 3px solid #3498DB;
+  padding: 12px 15px;
+  margin-top: 12px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.citation-title {
+  font-weight: 600;
+  color: #1B4F72;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.citation-detail {
+  color: #5D6D7E;
+  margin: 3px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.citation-icon {
+  font-size: 14px;
+}
+.view-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: #3498DB;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 13px;
+}
+.view-link:hover {
+  text-decoration: underline;
+}
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  padding: 8px 0;
+}
+.typing-dot {
+  width: 8px;
+  height: 8px;
+  background: #95A5A6;
+  border-radius: 50%;
+  animation: typing 1.4s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-10px); opacity: 1; }
+}
+.input-area {
+  padding: 20px 30px;
+  background: white;
+  border-top: 1px solid #E8EAED;
+}
+.input-box {
+  display: flex;
+  gap: 12px;
+  background: #F7F9FA;
+  border: 1px solid #D5DBDB;
+  border-radius: 24px;
+  padding: 12px 20px;
+  align-items: center;
+}
+.input-box input {
+  flex: 1;
+  border: none;
+  background: none;
+  font-size: 15px;
+  outline: none;
+  color: #2C3E50;
+}
+.input-box input::placeholder {
+  color: #95A5A6;
+}
+.send-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #3498DB;
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+.send-button:hover {
+  background: #2E86C1;
+  transform: scale(1.05);
+}
+.send-button:disabled {
+  background: #D5DBDB;
+  cursor: not-allowed;
+}
+.info-banner {
+  background: #FFF8E1;
+  border-left: 4px solid #F39C12;
+  padding: 12px 20px;
+  margin: 20px 30px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #7D6608;
+}
+.demo-label {
+  background: #E8F8F5;
+  color: #117A65;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.highlight {
+  background: #FFFACD;
+  padding: 2px 4px;
+  border-radius: 2px;
+}
+@media print {
+  body { background: white; }
+  .container { box-shadow: none; }
+  .input-area { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-title">🏗️ Duffy Construction AI Assistant</div>
+      <div class="header-subtitle">Project: Lisieux Park, Leopardstown</div>
+    </div>
+    <div class="project-badge">📱 Mobile Ready</div>
+  </div>
+
+  <!-- Demo Label -->
+  <div class="demo-label">
+    ✨ INTERFACE DEMONSTRATION — How Site Managers Will Use the System
+  </div>
+
+  <!-- Info Banner -->
+  <div class="info-banner">
+    <strong>💡 How it works:</strong> Ask questions in plain English. Get answers in 3 seconds with exact source citations. Works on mobile while on-site.
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-area">
+    
+    <!-- User Message 1 -->
+    <div class="message user">
+      <div class="avatar user-avatar">SM</div>
+      <div class="message-content">
+        <p class="message-text">What's the approved fire door specification for Block A?</p>
+        <div class="timestamp">Today at 09:42 AM</div>
+      </div>
+    </div>
+
+    <!-- AI Response 1 -->
+    <div class="message">
+      <div class="avatar ai-avatar">AI</div>
+      <div class="message-content">
+        <p class="message-text">
+          The approved fire door specification for Block A at Lisieux Park is <span class="highlight"><strong>FD30S standard</strong></span> 
+          (30-minute fire-rated door with smoke seal).
+        </p>
+        <p class="message-text" style="margin-top: 12px;">
+          <strong>Supplier:</strong> Doras Ireland Ltd<br>
+          <strong>Color:</strong> RAL 9010 (Pure White)<br>
+          <strong>Furniture:</strong> Stainless steel lever handles with 60-minute fire-rated intumescent seals
+        </p>
+        
+        <div class="citation-box">
+          <div class="citation-title">
+            📄 Source Citation
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📋</span>
+            <strong>Document:</strong> Lisieux Park Technical Specification v4.2
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📖</span>
+            <strong>Section:</strong> 8.3 — Fire Protection & Safety Systems
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📍</span>
+            <strong>Page:</strong> 47
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📅</span>
+            <strong>Approved:</strong> 14 January 2026
+          </div>
+          <a href="#" class="view-link">→ View Full Document</a>
+        </div>
+        
+        <div class="timestamp">Answered in 2.8 seconds</div>
+      </div>
+    </div>
+
+    <!-- User Message 2 -->
+    <div class="message user">
+      <div class="avatar user-avatar">SM</div>
+      <div class="message-content">
+        <p class="message-text">When is the MEP inspection scheduled for Block B?</p>
+        <div class="timestamp">Today at 09:44 AM</div>
+      </div>
+    </div>
+
+    <!-- AI Response 2 -->
+    <div class="message">
+      <div class="avatar ai-avatar">AI</div>
+      <div class="message-content">
+        <p class="message-text">
+          The MEP (Mechanical, Electrical, Plumbing) inspection for Block B is scheduled for 
+          <span class="highlight"><strong>Thursday, 27 February 2026 at 10:00 AM</strong></span>.
+        </p>
+        <p class="message-text" style="margin-top: 12px;">
+          <strong>Inspector:</strong> Michael O'Brien, Certeng Ireland<br>
+          <strong>Scope:</strong> Full MEP systems sign-off including fire alarm integration<br>
+          <strong>Contact:</strong> +353 91 442 8899<br>
+          <strong>Site Access:</strong> Main entrance, meet at site office
+        </p>
+        
+        <div class="citation-box">
+          <div class="citation-title">
+            📄 Source Citation
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📋</span>
+            <strong>Document:</strong> Lisieux Park Master Schedule — February Update
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📖</span>
+            <strong>Section:</strong> Inspection Schedule — Block B
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📍</span>
+            <strong>Page:</strong> 12
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📅</span>
+            <strong>Updated:</strong> 18 February 2026
+          </div>
+          <a href="#" class="view-link">→ View Full Schedule</a>
+        </div>
+        
+        <div class="timestamp">Answered in 2.3 seconds</div>
+      </div>
+    </div>
+
+    <!-- User Message 3 -->
+    <div class="message user">
+      <div class="avatar user-avatar">SM</div>
+      <div class="message-content">
+        <p class="message-text">What are the confined space entry requirements for the basement works?</p>
+        <div class="timestamp">Today at 09:47 AM</div>
+      </div>
+    </div>
+
+    <!-- AI Response 3 -->
+    <div class="message">
+      <div class="avatar ai-avatar">AI</div>
+      <div class="message-content">
+        <p class="message-text">
+          For basement confined space entry at Lisieux Park, the following requirements apply:
+        </p>
+        <p class="message-text" style="margin-top: 12px;">
+          <strong>Before Entry:</strong><br>
+          • Atmosphere testing (O₂ >19.5%, no toxic gases)<br>
+          • Permit-to-Work signed by Site Manager & H&S Officer<br>
+          • Briefing on emergency procedures<br><br>
+          
+          <strong>During Work:</strong><br>
+          • Minimum 2 persons (1 inside, 1 standby outside)<br>
+          • Continuous ventilation via forced air system<br>
+          • Gas monitor with audible alarm<br>
+          • Direct radio contact maintained<br><br>
+          
+          <strong>PPE Required:</strong><br>
+          • Full-body harness with lifeline<br>
+          • Hard hat with chin strap<br>
+          • Safety boots & high-vis<br>
+          • Respiratory protection (if gas monitor triggers)
+        </p>
+        
+        <div class="citation-box">
+          <div class="citation-title">
+            📄 Source Citation
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📋</span>
+            <strong>Document:</strong> Site-Specific Safety Statement — Lisieux Park
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📖</span>
+            <strong>Section:</strong> 6.4 — Confined Space Entry Protocol
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📍</span>
+            <strong>Pages:</strong> 34-36
+          </div>
+          <div class="citation-detail">
+            <span class="citation-icon">📅</span>
+            <strong>Version:</strong> Rev 3, approved 10 Jan 2026
+          </div>
+          <a href="#" class="view-link">→ View Safety Statement</a>
+        </div>
+        
+        <div class="timestamp">Answered in 3.1 seconds</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Input Area -->
+  <div class="input-area">
+    <div class="input-box">
+      <input type="text" placeholder="Ask about specs, schedules, safety protocols, suppliers..." disabled />
+      <button class="send-button" disabled>➤</button>
+    </div>
+    <p style="text-align: center; font-size: 12px; color: #95A5A6; margin-top: 12px;">
+      💬 Available 24/7 on mobile and desktop • Works offline with cached documents • All queries logged for audit
+    </p>
+  </div>
+</div>
+
+<div style="max-width: 900px; margin: 30px auto; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+  <h3 style="color: #1B4F72; margin-top: 0;">🎯 Key Features Shown in This Demo</h3>
+  <ul style="color: #555; line-height: 1.8;">
+    <li><strong>Natural language questions:</strong> Ask in plain English, no special syntax required</li>
+    <li><strong>Instant answers:</strong> 2-3 seconds response time, even with thousands of documents</li>
+    <li><strong>Complete source citations:</strong> Every answer includes document name, section, page, approval date</li>
+    <li><strong>Clickable links:</strong> Jump directly to the source document in SharePoint</li>
+    <li><strong>Mobile-ready:</strong> Site managers can ask questions from their phone while on-site</li>
+    <li><strong>Project-specific:</strong> Search filtered to Lisieux Park only (or switch to other projects)</li>
+    <li><strong>Construction terminology:</strong> Understands MEP, H&S, confined space, fire rating, etc.</li>
+  </ul>
+  
+  <div style="background: #E8F8F5; border-left: 4px solid #27AE60; padding: 15px; margin-top: 20px; border-radius: 4px;">
+    <strong style="color: #117A65;">⏱️ Time Savings Example:</strong><br>
+    <span style="color: #555; font-size: 14px;">
+      Without AI: Site manager spends 20-25 minutes searching SharePoint, finding old version, calling office to confirm which spec is current.<br>
+      <strong style="color: #27AE60;">With AI: 3 seconds. Answer delivered with exact source and approval date.</strong>
+    </span>
+  </div>
+</div>
+
+<p style="text-align: center; color: #95A5A6; font-size: 13px; margin-top: 30px;">
+  AigenAgentic Solutions • Proposal for Duffy Property Group • February 2026
+</p>
+
+</body>
+</html>
